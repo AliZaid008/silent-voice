@@ -1,33 +1,10 @@
-import streamlit as st
-import streamlit as st
-
-# Initialize the search query variable if it doesn't exist yet
-if "search_query" not in st.session_state:
-    st.session_state.search_query = ""
-from sentence_transformers import SentenceTransformer, util
 import urllib.parse
 
-@st.fragment
-def search_area():
-    # We use st.session_state.search_query as the 'value' 
-    # so the box fills up automatically when an example is clicked
-    query = st.text_input("SEARCH THE MATRIX", value=st.session_state.search_query)
-    
-    st.markdown("### QUICK LINKS")
-    cols = st.columns(4)
-    
-    # Example buttons
-    examples = ["Neural", "Cyber", "Bio", "Grid"]
-    
-    for i, ex in enumerate(examples):
-        if cols[i].button(ex):
-            # Update the state and rerun ONLY this fragment
-            st.session_state.search_query = ex
-            st.rerun(scope="fragment")
-            
-    return query
+import streamlit as st
+from sentence_transformers import SentenceTransformer, util
+
 # ─────────────────────────────────────────────────────────────────────────────
-# PAGE CONFIG (Must be the first Streamlit command)
+# PAGE CONFIG
 # ─────────────────────────────────────────────────────────────────────────────
 st.set_page_config(page_title="SilentVoice", page_icon="🌌", layout="wide", initial_sidebar_state="expanded")
 
@@ -114,7 +91,7 @@ if "chip_query" not in st.session_state:
     st.session_state.chip_query = ""
 
 # ─────────────────────────────────────────────────────────────────────────────
-# CHIP CLICK HANDLER (Reads natively from URL)
+# CHIP CLICKS (read from the URL)
 # ─────────────────────────────────────────────────────────────────────────────
 chip_clicked = st.query_params.get("chip", "")
 if chip_clicked:
@@ -143,80 +120,34 @@ st.markdown("""
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
 
-/* ── THE COLOR BREATHING LOGIC ── */
+/* Background: a slowly hue-shifting purple/green/blue gradient under a moving grid */
 @keyframes colorCycle {
     0% { filter: hue-rotate(0deg); }
     100% { filter: hue-rotate(360deg); }
 }
-
-[data-testid="stAppViewContainer"] {
-    font-family: 'Space Grotesk', sans-serif;
-    
-    /* 1. Base Colors: Set a vibrant primary gradient */
-    background: linear-gradient(
-        125deg, 
-        #6d28d9, /* Vibrant Purple */
-        #047857, /* Emerald */
-        #1e40af  /* Blue */
-    ) !important;
-    background-size: 400% 400% !important;
-
-    /* 2. Layer the Grid */
-    background-image: 
-        radial-gradient(circle at center, rgba(0,0,0,0) 0%, #000 100%),
-        linear-gradient(rgba(0, 255, 204, 0.1) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 255, 204, 0.1) 1px, transparent 1px) !important;
-    background-size: 100% 100%, 60px 60px, 60px 60px !important;
-
-    /* 3. The Magic: This cycles the colors AND moves the grid */
-    /* 15s is the speed - make it 5s if you want it faster/wilder */
-    animation: 
-        colorCycle 15s linear infinite, 
-        gridMove 10s linear infinite !important;
-}
-
-/* Keep your gridMove keyframe as is */
 @keyframes gridMove {
     0% { background-position: 0 0; }
     100% { background-position: 60px 60px; }
 }
-                                   
-/* ── CYBERPUNK GRID CORE BACKGROUND ── */
-@keyframes neonShift {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-}
 
-@keyframes gridMove {
-    0% { background-position: 0 0; }
-    100% { background-position: 50px 50px; }
-}
-
-[data-testid="stAppViewContainer"]{
-    font-family:'Space Grotesk',sans-serif;
-    overflow:hidden;
-    
-    /* layer 1: Shifting Neon Core Gradient Base */
-    background: linear-gradient(120deg, #0a0015, #1a0033, #001f4d, #33001a) !important;
-    background-size: 300% 300% !important;
-    
-    /* layer 2: Overlay Moving Cyan Digital Grid (Hacker Squares) */
-    background-image: 
-        radial-gradient(circle at center, rgba(10, 25, 48, 0.4) 0%, #000000 100%),
-        linear-gradient(rgba(0, 255, 204, 0.05) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 255, 204, 0.05) 1px, transparent 1px) !important;
-    background-size: 100% 100%, 50px 50px, 50px 50px !important;
-    
-    background-blend-mode: normal, overlay, lighten !important;
-    animation: neonShift 8s ease infinite, gridMove 6s linear infinite !important;
+[data-testid="stAppViewContainer"] {
+    font-family: 'Space Grotesk', sans-serif;
+    overflow: hidden;
     color: #ffffff;
+    background: linear-gradient(125deg, #6d28d9, #047857, #1e40af) !important;
+    background-image:
+        radial-gradient(circle at center, rgba(0,0,0,0) 0%, #000 100%),
+        linear-gradient(rgba(0, 255, 204, 0.1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 255, 204, 0.1) 1px, transparent 1px) !important;
+    background-size: 100% 100%, 60px 60px, 60px 60px !important;
+    background-blend-mode: normal, overlay, lighten !important;
+    animation: colorCycle 15s linear infinite, gridMove 10s linear infinite !important;
 }
 
 [data-testid="block-container"]{padding:0!important;max-width:100%!important;position:relative;z-index:2;}
 [data-testid="stVerticalBlock"]{gap:0!important;}
 
-/* ── NATIVE STREAMLIT SIDEBAR OVERRIDES ── */
+/* Sidebar */
 [data-testid="stSidebar"] {
     background: rgba(10,4,26,0.92) !important;
     border-right: 1px solid rgba(140,80,255,0.18) !important;
@@ -228,58 +159,14 @@ st.markdown("""
 }
 .sv-sb-hr { border:none; border-top:1px solid rgba(140,80,255,0.15); margin:0.5rem 0 1rem; }
 
-/* This defines HOW the colors change */
-@keyframes neonShift {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-}
-
-/* ── THE COLOR BREATHING LOGIC ── */
-@keyframes colorCycle {
-    0% { filter: hue-rotate(0deg); }
-    100% { filter: hue-rotate(360deg); }
-}
-
-[data-testid="stAppViewContainer"] {
-    font-family: 'Space Grotesk', sans-serif;
-    
-    /* 1. Base Colors: Set a vibrant primary gradient */
-    background: linear-gradient(
-        125deg, 
-        #6d28d9, /* Vibrant Purple */
-        #047857, /* Emerald */
-        #1e40af  /* Blue */
-    ) !important;
-    background-size: 400% 400% !important;
-
-    /* 2. Layer the Grid */
-    background-image: 
-        radial-gradient(circle at center, rgba(0,0,0,0) 0%, #000 100%),
-        linear-gradient(rgba(0, 255, 204, 0.1) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 255, 204, 0.1) 1px, transparent 1px) !important;
-    background-size: 100% 100%, 60px 60px, 60px 60px !important;
-
-    /* 3. The Magic: This cycles the colors AND moves the grid */
-    /* 15s is the speed - make it 5s if you want it faster/wilder */
-    animation: 
-        colorCycle 15s linear infinite, 
-        gridMove 10s linear infinite !important;
-}
-
-/* Keep your gridMove keyframe as is */
-@keyframes gridMove {
-    0% { background-position: 0 0; }
-    100% { background-position: 60px 60px; }
-}
-/* ── MAIN CONTENT ── */
+/* Main content */
 .sv-wrap{
     position:relative;z-index:2;
     padding:0 2.5rem 5rem;
     max-width:860px;margin:0 auto;
 }
 
-/* ── HERO ── */
+/* Hero */
 .sv-hero{text-align:center;padding:4.5rem 1rem 2rem;}
 .sv-logo-stack{position:relative;width:96px;height:96px;margin:0 auto 2rem;}
 .sv-ring{
@@ -447,13 +334,13 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # ─────────────────────────────────────────────────────────────────────────────
-# NATIVE SIDEBAR (Replaces broken HTML/JS version)
+# SIDEBAR
 # ─────────────────────────────────────────────────────────────────────────────
 with st.sidebar:
     st.markdown("<div class='sv-sb-title'>🌌 SilentVoice</div>", unsafe_allow_html=True)
     st.markdown("<hr class='sv-sb-hr'>", unsafe_allow_html=True)
     
-    # Fully functional filter list that perfectly styles itself
+    # Filter by hand shape
     selected_filter = st.radio("Filters", ["All"] + GESTURES, label_visibility="collapsed")
     
     st.markdown("""
@@ -488,16 +375,16 @@ user_query = st.text_input(
     key="main_search",
 )
 
-# Reset chip query after using it so you can type freely afterwards
+# Clear the chip query once used, so the box can be typed in again
 if st.session_state.chip_query:
     st.session_state.chip_query = ""
 
 # ─────────────────────────────────────────────────────────────────────────────
-# NATIVE URL CHIPS (Replaces broken JS DOM manipulation)
+# EXAMPLE CHIPS
 # ─────────────────────────────────────────────────────────────────────────────
 chips = ["hello friend", "i am hungry", "play music", "i need help", "great job", "call me later", "i am stressed", "thank you"]
 chips_html = '<div class="sv-chips">' + "".join(
-    # Using real links that safely inform Streamlit to update the state
+    # Plain links: clicking one sets ?q= in the URL and Streamlit reruns
     f'<a href="?chip={urllib.parse.quote(s)}" target="_self" class="sv-chip">{s}</a>' for s in chips
 ) + "</div>"
 st.markdown(chips_html, unsafe_allow_html=True)
@@ -510,7 +397,7 @@ st.markdown('<hr class="sv-hr">', unsafe_allow_html=True)
 if user_query.strip():
     q_vec = model.encode(user_query, convert_to_tensor=True)
     hits  = util.semantic_search(q_vec, sentence_embeddings, top_k=5)[0]
-    st.markdown(f'<div class="sv-label">Quantum results for <em style="color:#c4b5fd">&ldquo;{user_query}&rdquo;</em></div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="sv-label">Results for <em style="color:#c4b5fd">&ldquo;{user_query}&rdquo;</em></div>', unsafe_allow_html=True)
     any_shown = False
     for i, hit in enumerate(hits):
         idx   = hit["corpus_id"]
@@ -539,7 +426,7 @@ if user_query.strip():
           </div>
         </div>""", unsafe_allow_html=True)
     if not any_shown:
-        st.markdown('<div class="sv-empty">Signal lost in the void — try rephrasing your thought.</div>', unsafe_allow_html=True)
+        st.markdown('<div class="sv-empty">No close match. Try saying it another way.</div>', unsafe_allow_html=True)
 else:
     st.markdown('<div class="sv-label">Featured combos</div>', unsafe_allow_html=True)
     samples = [(k,v) for i,(k,v) in enumerate(phrases_dict.items()) if i%12==0][:8]

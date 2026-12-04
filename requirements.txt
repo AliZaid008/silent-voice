@@ -1,2 +1,4 @@
 streamlit
 sentence-transformers
+opencv-python
+mediapipe==0.10.21
